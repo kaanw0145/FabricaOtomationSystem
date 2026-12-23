@@ -2,7 +2,7 @@ import java.util.*;
 
 public class Main {
     static void main() {
-        System.out.println("first");
+
         Scanner oku = new Scanner(System.in);
         ArrayList<Yonetici> yoneticiler = Yonetici.tumYoneticileriGetir();
         ArrayList<Personel> personeller = Personel.tumPersonelleriGetir();
