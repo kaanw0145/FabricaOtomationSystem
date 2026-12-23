@@ -22,8 +22,8 @@ public class Main {
             try {
                 secim = oku.nextInt();
             } catch (InputMismatchException e) {
-                secim = -1;     // switch'te default bloğuna düşmesi için
-                oku.nextLine(); // hatalı girişi temizle (yoksa sonsuz döngüye girer)
+                secim = -1;     // switch'te default a düşmesi için
+                oku.nextLine();
             }
 
             switch (secim) {
