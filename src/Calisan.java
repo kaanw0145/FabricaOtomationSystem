@@ -19,6 +19,10 @@ public abstract class Calisan {
         this.egitimDurumu = egitimDurumu;
         this.medeniHal = medeniHal;
     }
+    public double getMaas() {
+        return maas;
+    }
+
 
     public abstract void bilgiGoster();
 

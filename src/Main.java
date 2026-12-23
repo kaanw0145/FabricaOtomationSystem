@@ -6,6 +6,10 @@ public class Main {
         Scanner oku = new Scanner(System.in);
         ArrayList<Yonetici> yoneticiler = Yonetici.tumYoneticileriGetir();
         ArrayList<Personel> personeller = Personel.tumPersonelleriGetir();
+        ArrayList<Hammadde> hammaddeler = Hammadde.tumHammaddeleriGetir();
+        ArrayList<Urun> urunler = Urun.tumUrunleriGetir();
+        Finans finans = new Finans(100000, 8000);
+
         int secim;
         do {
             System.out.println("---FabricaOtomationSystem----");
@@ -39,6 +43,7 @@ public class Main {
                     System.out.println("");
                     break;
                 case 2:
+                    Stok.stokMenusu(oku, urunler, hammaddeler, finans);
 
                     break;
                 case 3:
