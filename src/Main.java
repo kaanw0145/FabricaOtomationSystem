@@ -4,7 +4,8 @@ public class Main {
     static void main() {
         System.out.println("first");
         Scanner oku = new Scanner(System.in);
-
+        ArrayList<Yonetici> yoneticiler = Yonetici.tumYoneticileriGetir();
+        ArrayList<Personel> personeller = Personel.tumPersonelleriGetir();
         int secim;
         do {
             System.out.println("---FabricaOtomationSystem----");
@@ -27,7 +28,15 @@ public class Main {
 
             switch (secim) {
                 case 1:
-
+                    System.out.println("");
+                    for (Yonetici y : yoneticiler) {
+                        y.bilgiGoster();
+                    }
+                    System.out.println("");
+                    for (Personel p : personeller) {
+                        p.bilgiGoster();
+                    }
+                    System.out.println("");
                     break;
                 case 2:
 
