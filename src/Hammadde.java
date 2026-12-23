@@ -3,48 +3,48 @@ import java.util.Scanner;
 
 public class Hammadde extends Stok {
 
-    public Hammadde(int id, String ad, double metre, double birimFiyat) {
-        super(id, ad, metre, birimFiyat);
+    public Hammadde(int id, String ad, double ton, double birimFiyat) {
+        super(id, ad, ton, birimFiyat);
     }
 
-    public void hammaddeAl(double metre, Finans finans) throws YetersizBakiyeException {
-        hammaddeAl(metre, this.birimFiyat, finans);
+    public void hammaddeAl(double ton, Finans finans) throws YetersizBakiyeException {
+        hammaddeAl(ton, this.birimFiyat, finans);
     }
 
-    public void hammaddeAl(double metre, double ozelFiyat, Finans finans) throws YetersizBakiyeException {
-        if (metre <= 0 || ozelFiyat < 0) {
+    public void hammaddeAl(double ton, double alimFiyati, Finans finans) throws YetersizBakiyeException {
+        if (ton <= 0 || alimFiyati < 0) {
             System.out.println("Geçersiz miktar veya fiyat.");
             return;
         }
-        double tutar = metre * ozelFiyat;
+        double tutar = ton * alimFiyati;
         finans.bakiyedenDus(tutar);
         finans.giderEkle("hammadde", tutar);
-        this.miktar += metre;
-        System.out.println(metre + " m " + ad + " satın alındı. Ödenen: " + tutar + " TL");
+        this.miktar += ton;
+        System.out.println(ton + " t " + ad + " satın alındı. Ödenen: " + tutar + " TL");
     }
 
-    public void hammaddeDus(double metre) throws YetersizHammaddeException {
-        if (metre <= 0) {
+    public void hammaddeDus(double ton) throws YetersizHammaddeException {
+        if (ton <= 0) {
             return;
         }
-        if (this.miktar < metre) {
+        if (this.miktar < ton) {
             throw new YetersizHammaddeException(
-                    ad + " yetersiz! Mevcut: " + miktar + " m, Gereken: " + metre + " m");
+                    ad + " yetersiz! Mevcut: " + miktar + "t, Gereken: " + ton + " t");
         }
-        this.miktar -= metre;
+        this.miktar -=ton;
     }
 
     @Override
     public void bilgiGoster() {
         System.out.println("Hammadde #" + id + ": " + ad
-                + " | Stok: " + miktar + " m | Birim Fiyat: " + birimFiyat + " TL");
+                + " | Stok: " + miktar + " t | Birim Fiyat(Kg): " + birimFiyat + " TL");
     }
 
     public static void hammaddeStokMenusu(Scanner oku, ArrayList<Hammadde> hammaddeler, Finans finans) {
         int secim;
         do {
-            System.out.println("\n--- Hammadde Stoğu (Bakiye: " + finans.getBakiye() + " TL) ---");
-            System.out.println("1) Hammadde Listele");
+            System.out.println("\n--- Hammadde Stoğu (Bakiye: " + finans.getBakiye() + " TL)    ");
+            System.out.println("1) Hammadde Listesi");
             System.out.println("2) Hammadde Al");
             System.out.println("3) Geri Git");
             System.out.print("Seçiminiz: ");
@@ -55,7 +55,7 @@ public class Hammadde extends Stok {
                     for (Hammadde h : hammaddeler) {
                         h.bilgiGoster();
                         if (h.getMiktar() == 0) {
-                            System.out.println("   -> UYARI: " + h.getAd() + " stoğu bitmiş!");
+                            System.out.println("   -> UYARI: " + h.getAd() + " STOĞU BİTMİŞ!");
                         }
                     }
                     break;
@@ -69,11 +69,11 @@ public class Hammadde extends Stok {
                         System.out.println("Geçersiz hammadde no.");
                         break;
                     }
-                    System.out.print("Alınacak miktar (metre): ");
-                    double metre = oku.nextDouble();
+                    System.out.print("Alınacak miktar (ton): ");
+                    double ton = oku.nextDouble();
                     try {
                         double oncekiBakiye = finans.getBakiye();
-                        hammaddeler.get(hNo - 1).hammaddeAl(metre, finans);
+                        hammaddeler.get(hNo - 1).hammaddeAl(ton, finans);
                         double harcanan = oncekiBakiye - finans.getBakiye();
                         if (harcanan > 0) {
                             System.out.println("Hammadde gideri: -" + harcanan + " TL | Güncel Bakiye: " + finans.getBakiye() + " TL");
@@ -92,9 +92,18 @@ public class Hammadde extends Stok {
 
     public static ArrayList<Hammadde> tumHammaddeleriGetir() {
         ArrayList<Hammadde> liste = new ArrayList<>();
-        liste.add(new Hammadde(1, "Kumaş", 120, 80));
-        liste.add(new Hammadde(2, "İplik", 200, 25));
-        liste.add(new Hammadde(3, "Astar", 0, 50));
+        liste.add(new Hammadde(1, "Düşük Karbonlu Çelik Tel", 485, 30));
+        liste.add(new Hammadde(2, "Yüksek Karbonlu Sert Çelik Tel", 350, 45));
+        liste.add(new Hammadde(3, "Galvanizli Çelik Tel", 360, 55));
+        liste.add(new Hammadde(4, "Paslanmaz Çelik Tel 304/316", 350,260 ));
+        liste.add(new Hammadde(5, "Pirinç", 200, 450));
+        liste.add(new Hammadde(6, "Bakır", 200, 650));
+        liste.add(new Hammadde(7, "Alüminyum", 200, 180));
+        liste.add(new Hammadde(8, "Tel Çekme Yağı", 250, 120));
+        liste.add(new Hammadde(9, "Parlatma Talaşı", 480, 25));
+        liste.add(new Hammadde(10, "Galvaniz/Kaplama Kimyasalı", 280, 140));
+
+
         return liste;
     }
 

@@ -5,12 +5,14 @@ public abstract class Stok {
     protected int id;
     protected String ad;
     protected double miktar;
+    protected String boyut;
     protected double birimFiyat;
 
     public Stok(int id, String ad, double miktar, double birimFiyat) {
         this.id = id;
         this.ad = ad;
         this.miktar = miktar;
+        this.boyut = boyut;
         this.birimFiyat = birimFiyat;
     }
 
@@ -20,7 +22,7 @@ public abstract class Stok {
                                   ArrayList<Hammadde> hammaddeler, Finans finans) {
         int stokSecim;
         do {
-            System.out.println("\n--- Stok Kontrolü (Bakiye: " + finans.getBakiye() + " TL) ---");
+            System.out.println("\n--- Stok Kontrolü (Bakiye: " + finans.getBakiye() + " TL)    ");
             System.out.println("1) Ürün Stoğu");
             System.out.println("2) Hammadde Stoğu");
             System.out.println("3) Geri Git");
