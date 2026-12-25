@@ -47,10 +47,10 @@ public class Main {
 
                     break;
                 case 3:
-
+                    UretimHatti.uretimMenusu(oku, hat, urunler, finans);
                     break;
                 case 4:
-
+                    finans.karZararHesaplaVeGoster(personeller);
                     break;
                 case 5:
                     System.out.println("Program kapatıldı.");
