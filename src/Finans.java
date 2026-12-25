@@ -10,6 +10,11 @@ import java.util.Scanner;
  * Yardımcı sınıflar iç içe (nested) olarak tanımlanmıştır.
  */
 public class Finans {
+    public void bakiyedenDus(double enerjiTutari) {
+    }
+
+    public void karZararHesaplaVeGoster(ArrayList<Personel> personeller) {
+    }
 
     // ================= ARAYÜZ (interface) =================
 
