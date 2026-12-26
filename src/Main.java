@@ -1,7 +1,10 @@
 import java.util.*;
 
 public class Main {
-    static void main() {
+    public Main() {
+    }
+
+    public static void main(String[] args) {
 
         Scanner oku = new Scanner(System.in);
         ArrayList<Yonetici> yoneticiler = Yonetici.tumYoneticileriGetir();
@@ -9,6 +12,13 @@ public class Main {
         ArrayList<Hammadde> hammaddeler = Hammadde.tumHammaddeleriGetir();
         ArrayList<Urun> urunler = Urun.tumUrunleriGetir();
         Finans finans = new Finans(100000, 8000);
+
+        ArrayList<Calisan> tumCalisanlar = new ArrayList<>();
+        tumCalisanlar.addAll(yoneticiler);
+        tumCalisanlar.addAll(personeller);
+
+        UretimHatti hat = new UretimHatti("Hat-A", hammaddeler, finans);
+        hat.istasyonEkle("makina", 3);
 
         int secim;
         do {
@@ -26,7 +36,7 @@ public class Main {
             try {
                 secim = oku.nextInt();
             } catch (InputMismatchException e) {
-                secim = -1;     // switch'te default a düşmesi için
+                secim = -1;
                 oku.nextLine();
             }
 
@@ -50,7 +60,7 @@ public class Main {
                     UretimHatti.uretimMenusu(oku, hat, urunler, finans);
                     break;
                 case 4:
-                    finans.karZararHesaplaVeGoster(personeller);
+                    finans.menuGoster(oku, tumCalisanlar);
                     break;
                 case 5:
                     System.out.println("Program kapatıldı.");

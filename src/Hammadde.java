@@ -17,8 +17,7 @@ public class Hammadde extends Stok {
             return;
         }
         double tutar = ton * alimFiyati;
-        finans.bakiyedenDus(tutar);
-        finans.giderEkle("hammadde", tutar);
+        finans.giderOde(Finans.GiderTuru.HAMMADDE, tutar);
         this.miktar += ton;
         System.out.println(ton + " t " + ad + " satın alındı. Ödenen: " + tutar + " TL");
     }

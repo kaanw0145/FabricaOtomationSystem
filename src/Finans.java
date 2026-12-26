@@ -5,18 +5,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
-/**
- * FINANS SINIFI: fabrikanın gelir, gider ve bakiyesini yönetir.
- * Yardımcı sınıflar iç içe (nested) olarak tanımlanmıştır.
- */
 public class Finans {
-    public void bakiyedenDus(double enerjiTutari) {
-    }
 
-    public void karZararHesaplaVeGoster(ArrayList<Personel> personeller) {
-    }
-
-    // ================= ARAYÜZ (interface) =================
 
     public interface Raporlanabilir {
         public void zararGoster(YearMonth ay);
@@ -24,7 +14,6 @@ public class Finans {
         public void netGoster(YearMonth ay);
     }
 
-    /** Gider türleri. */
     public enum GiderTuru {
         MAAS("Personel maaşları"),
         LOJISTIK("Lojistik ücreti"),
@@ -43,23 +32,12 @@ public class Finans {
         }
     }
 
-    // ================= ÖZEL HATALAR (Exception) =================
-
     public static class GecersizTutarException extends Exception {
         public GecersizTutarException(double tutar) {
             super("Geçersiz tutar: " + tutar + " (sıfırdan büyük olmalı)");
         }
     }
 
-    public static class YetersizBakiyeException extends Exception {
-        public YetersizBakiyeException(double bakiye, double tutar) {
-            super("Yetersiz bakiye! Mevcut: " + para(bakiye) + ", gereken: " + para(tutar));
-        }
-    }
-
-    // ================= SOYUT SINIF ve KALITIM =================
-
-    /** Tüm para hareketlerinin ortak özellikleri. */
     public abstract static class Islem {
         private final double tutar;
         private final LocalDate tarih;
@@ -77,11 +55,9 @@ public class Finans {
             return YearMonth.from(tarih).equals(ay);
         }
 
-        /** Gelir artı, gider eksi değer döndürür (çok biçimlilik). */
         public abstract double bakiyeEtkisi();
     }
 
-    /** 1. kalıtım */
     public static class Gelir extends Islem {
         public Gelir(double tutar, LocalDate tarih) {
             super(tutar, tarih);
@@ -93,7 +69,6 @@ public class Finans {
         }
     }
 
-    /** 2. kalıtım */
     public static class Gider extends Islem {
         private final GiderTuru tur;
 
@@ -112,9 +87,8 @@ public class Finans {
         }
     }
 
-    // ================= ALANLAR ve YAPILANDIRICILAR =================
-
     private double bakiye;
+    private double aylikLojistikUcreti;
     private final List<Islem> islemler;
 
     public Finans() {
@@ -122,7 +96,12 @@ public class Finans {
     }
 
     public Finans(double baslangicBakiyesi) {
+        this(baslangicBakiyesi, 0);
+    }
+
+    public Finans(double baslangicBakiyesi, double aylikLojistikUcreti) {
         this.bakiye = baslangicBakiyesi;
+        this.aylikLojistikUcreti = aylikLojistikUcreti;
         this.islemler = new ArrayList<>();
     }
 
@@ -130,15 +109,11 @@ public class Finans {
         return bakiye;
     }
 
-    // ================= KAYIT (overloading) =================
-
-    /** Toplam tutarı bilinen gider. */
     public void giderEkle(GiderTuru tur, double tutar)
             throws GecersizTutarException, YetersizBakiyeException {
         giderEkle(tur, tutar, LocalDate.now());
     }
 
-    /** Miktar ve birim fiyatla gider (ör. 50 m hammadde). */
     public void giderEkle(GiderTuru tur, double miktar, double birimFiyat)
             throws GecersizTutarException, YetersizBakiyeException {
         tutarKontrol(miktar);
@@ -146,27 +121,57 @@ public class Finans {
         giderEkle(tur, miktar * birimFiyat);
     }
 
-    /** Tarihi belirtilen gider. */
     public void giderEkle(GiderTuru tur, double tutar, LocalDate tarih)
             throws GecersizTutarException, YetersizBakiyeException {
         tutarKontrol(tutar);
         if (tutar > bakiye) {
-            throw new YetersizBakiyeException(bakiye, tutar);
+            throw new YetersizBakiyeException(
+                    "Yetersiz bakiye! Mevcut: " + para(bakiye) + ", gereken: " + para(tutar));
         }
         kaydet(new Gider(tur, tutar, tarih));
     }
 
-    /** Toplam tutarı bilinen satış. */
     public void satisEkle(double tutar) throws GecersizTutarException {
         tutarKontrol(tutar);
         kaydet(new Gelir(tutar, LocalDate.now()));
     }
 
-    /** Adet ve birim fiyatla satış. */
     public void satisEkle(int adet, double birimFiyat) throws GecersizTutarException {
         tutarKontrol(adet);
         tutarKontrol(birimFiyat);
         satisEkle(adet * birimFiyat);
+    }
+
+    public void bakiyeyeEkle(double tutar) {
+        try {
+            satisEkle(tutar);
+        } catch (GecersizTutarException e) {
+        }
+    }
+
+    public void giderOde(GiderTuru tur, double tutar) throws YetersizBakiyeException {
+        try {
+            giderEkle(tur, tutar);
+        } catch (GecersizTutarException e) {
+        }
+    }
+
+    public double aylikGiderleriOde(List<? extends Calisan> calisanlar) throws YetersizBakiyeException {
+        YearMonth ay = YearMonth.now();
+        double odenen = 0;
+        if (aylikLojistikUcreti > 0 && turToplami(GiderTuru.LOJISTIK, ay) == 0) {
+            giderOde(GiderTuru.LOJISTIK, aylikLojistikUcreti);
+            odenen += aylikLojistikUcreti;
+        }
+        double maasToplami = 0;
+        for (Calisan c : calisanlar) {
+            maasToplami += c.getMaas();
+        }
+        if (maasToplami > 0 && turToplami(GiderTuru.MAAS, ay) == 0) {
+            giderOde(GiderTuru.MAAS, maasToplami);
+            odenen += maasToplami;
+        }
+        return odenen;
     }
 
     private void tutarKontrol(double tutar) throws GecersizTutarException {
@@ -179,8 +184,6 @@ public class Finans {
         islemler.add(islem);
         bakiye += islem.bakiyeEtkisi();
     }
-
-    // ================= HESAPLAMA =================
 
     public double turToplami(GiderTuru tur, YearMonth ay) {
         double toplam = 0;
@@ -210,30 +213,36 @@ public class Finans {
         return toplam;
     }
 
-    /** Bu ayın net kârı. */
     public double netKar() {
         return netKar(YearMonth.now());
     }
 
-    /** İstenen ayın net kârı. */
     public double netKar(YearMonth ay) {
         return toplamGelir(ay) - toplamGider(ay);
     }
 
-    // ================= ARAYÜZ (EKRAN) =================
-
     public void menuGoster(Scanner girdi) {
         new Ekran().menu(girdi);
+    }
+
+    public void menuGoster(Scanner girdi, List<? extends Calisan> calisanlar) {
+        new Ekran(calisanlar).menu(girdi);
     }
 
     private static String para(double tutar) {
         return String.format(Locale.forLanguageTag("tr-TR"), "%,.2f TL", tutar);
     }
 
-    /** İç içe sınıf: rapor ekranı. Arayüzü uygular. */
     public class Ekran implements Raporlanabilir {
 
+        private final List<? extends Calisan> calisanlar;
+
         public Ekran() {
+            this(new ArrayList<Calisan>());
+        }
+
+        public Ekran(List<? extends Calisan> calisanlar) {
+            this.calisanlar = calisanlar;
         }
 
         private void satirYaz(String baslik, double tutar) {
@@ -270,34 +279,30 @@ public class Finans {
                 System.out.println("1) Zararı göster");
                 System.out.println("2) Kazanılanı göster");
                 System.out.println("3) Net kalanı göster");
+                System.out.println("4) Aylık giderleri öde (maaş + lojistik)");
                 System.out.println("0) Ana menüye dön");
                 System.out.print("Seçiminiz: ");
 
-                switch (girdi.nextLine().trim()) {
+                switch (girdi.next().trim()) {
                     case "1": zararGoster(ay); break;
                     case "2": kazancGoster(ay); break;
                     case "3": netGoster(ay); break;
+                    case "4":
+                        try {
+                            double odenen = aylikGiderleriOde(calisanlar);
+                            if (odenen > 0) {
+                                System.out.println("Aylık giderler ödendi: " + para(odenen));
+                            } else {
+                                System.out.println("Bu ayın giderleri zaten ödendi.");
+                            }
+                        } catch (YetersizBakiyeException e) {
+                            System.out.println("Hata: " + e.getMessage());
+                        }
+                        break;
                     case "0": return;
                     default: System.out.println("Geçersiz seçim, tekrar deneyin.");
                 }
             }
         }
-    }
-
-    /** Sadece deneme amaçlıdır; birleştirirken silinebilir. */
-    public static void main(String[] args) {
-        Finans finans = new Finans(200000);
-        try {
-            finans.giderEkle(GiderTuru.MAAS, 60000);
-            finans.giderEkle(GiderTuru.HAMMADDE, 500, 50);   // 500 m x 50 TL
-            finans.giderEkle(GiderTuru.ENERJI, 3500);
-            finans.satisEkle(100, 1300.0);                   // 100 adet x 1300 TL
-            finans.giderEkle(GiderTuru.BAKIM, 999999);       // hata örneği
-        } catch (GecersizTutarException | YetersizBakiyeException hata) {
-            System.out.println("HATA: " + hata.getMessage());
-        }
-        Scanner girdi = new Scanner(System.in);
-        finans.menuGoster(girdi);
-        girdi.close();
     }
 }

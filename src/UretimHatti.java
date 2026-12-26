@@ -48,8 +48,7 @@ public class UretimHatti {
                         + finans.getBakiye() + " TL, Gereken: " + enerjiTutari + " TL");
             }
             hammadde.hammaddeDus(gerekenTon);
-            finans.bakiyedenDus(enerjiTutari);
-            finans.giderEkle("enerji", enerjiTutari);
+            finans.giderOde(Finans.GiderTuru.ENERJI, enerjiTutari);
             urun.stogaEkle(adet);
 
             uretilenAdet += adet;
